@@ -1,0 +1,68 @@
+# Makefile for MicroEMACS X11 port
+# Build with: make -f Makefile.x11
+
+CC = gcc
+CFLAGS = -O2 -Wall -Isrc/sys/x11 -Isrc/tty/x11 -Isrc
+LDFLAGS = -lX11
+TARGET = uemacs-x11
+
+# Core source files
+CORE_SRCS = \
+	src/basic.c \
+	src/buffer.c \
+	src/cinfo.c \
+	src/display.c \
+	src/echo.c \
+	src/extend.c \
+	src/file.c \
+	src/kbd.c \
+	src/line.c \
+	src/main.c \
+	src/random.c \
+	src/region.c \
+	src/search.c \
+	src/symbol.c \
+	src/version.c \
+	src/window.c \
+	src/word.c
+
+# X11 port files
+X11_SRCS = \
+	src/sys/x11/ttyio.c \
+	src/sys/x11/fileio.c \
+	src/sys/x11/spawn.c \
+	src/tty/x11/tty.c \
+	src/tty/x11/ttykbd.c
+
+# Object files
+CORE_OBJS = $(CORE_SRCS:.c=.o)
+X11_OBJS = $(X11_SRCS:.c=.o)
+OBJS = $(CORE_OBJS) $(X11_OBJS)
+
+# Build rules
+all: check-x11 $(TARGET)
+
+check-x11:
+	@echo "Checking for X11 development files..."
+	@if ! pkg-config --exists x11 2>/dev/null; then \
+		echo "ERROR: X11 development files not found."; \
+		echo "On Debian/Ubuntu: sudo apt-get install libx11-dev"; \
+		echo "On Fedora/RHEL: sudo dnf install libX11-devel"; \
+		exit 1; \
+	fi
+
+$(TARGET): $(OBJS)
+	$(CC) $(OBJS) $(LDFLAGS) -o $(TARGET)
+	@echo ""
+	@echo "Build successful! Run with: ./$(TARGET)"
+
+%.o: %.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+clean:
+	rm -f $(OBJS) $(TARGET)
+
+run: $(TARGET)
+	./$(TARGET)
+
+.PHONY: all clean run check-x11
