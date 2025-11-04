@@ -26,4 +26,5 @@ config.log
 config.status
 configure
 uemacs
+uemacs-x11
 stamp-h1
